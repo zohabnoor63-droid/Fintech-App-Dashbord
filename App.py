@@ -3,66 +3,90 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-# Page configuration
+# --------------------------------
+# PAGE CONFIGURATION
+# --------------------------------
+
 st.set_page_config(
     page_title="BlueFin Robo Advisor",
     page_icon="💠",
     layout="wide"
 )
 
-# Custom blue background and styling
+# --------------------------------
+# BLUE BACKGROUND DESIGN
+# --------------------------------
+
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(135deg, #052b59, #0878bd, #12a5df);
-    color: white;
+    background: linear-gradient(
+        135deg,
+        #052B59,
+        #075E9E,
+        #087FBF
+    );
 }
+
 [data-testid="stSidebar"] {
-    background-color: #06264b;
+    background-color: #06264B;
 }
+
 h1, h2, h3, p, label {
     color: white !important;
 }
+
 div[data-testid="stMetric"] {
-    background: rgba(255,255,255,0.12);
+    background-color: rgba(255,255,255,0.12);
     padding: 15px;
     border-radius: 12px;
 }
-.stButton>button {
+
+.stButton > button {
     background-color: white;
     color: #064477;
     border-radius: 8px;
     font-weight: bold;
 }
-.stButton>button:hover {
-    background-color: #d7efff;
-    color: #063b70;
-}
 </style>
 """, unsafe_allow_html=True)
 
-# Application title
+# --------------------------------
+# APPLICATION HEADER
+# --------------------------------
+
 st.title("💠 BlueFin Robo Advisor")
+
 st.subheader("Smart Investment Planning Dashboard")
 
 st.write(
-    "Welcome to BlueFin! Explore investment risk profiles "
-    "and illustrative portfolio allocations."
+    "Welcome to BlueFin Robo Advisor. "
+    "Explore educational risk profiles and example portfolio allocations."
 )
 
 st.info(
-    "This application is an educational demonstration. "
+    "This application is an educational project. "
     "It does not provide personalized financial advice."
 )
 
-# Sidebar inputs
-st.sidebar.header("Investor Information")
+# --------------------------------
+# INVESTOR INFORMATION
+# --------------------------------
 
-name = st.sidebar.text_input("Enter your name")
+st.sidebar.title("Investor Information")
+
+name = st.sidebar.text_input(
+    "Enter Your Name"
+)
 
 investment_goal = st.sidebar.selectbox(
     "Investment Goal",
-    ["General Savings", "Education", "Long-Term Growth", "Understanding Risk"]
+    [
+        "General Savings",
+        "Education",
+        "Long-Term Growth",
+        "Understanding Risk"
+    ]
 )
 
 investment_amount = st.sidebar.number_input(
@@ -74,26 +98,40 @@ investment_amount = st.sidebar.number_input(
 
 time_period = st.sidebar.selectbox(
     "Investment Time Horizon",
-    ["Under 3 Years", "3-5 Years", "6-10 Years", "More than 10 Years"]
+    [
+        "Under 3 Years",
+        "3-5 Years",
+        "6-10 Years",
+        "More than 10 Years"
+    ]
 )
 
 risk_tolerance = st.sidebar.selectbox(
     "Risk Tolerance",
-    ["Low", "Medium", "High"]
+    [
+        "Low",
+        "Medium",
+        "High"
+    ]
 )
 
-# Portfolio examples
+# --------------------------------
+# PORTFOLIO DATA
+# --------------------------------
+
 portfolios = {
     "Conservative": {
         "Cash / Savings": 20,
         "Bonds": 60,
         "Shares": 20
     },
+
     "Balanced": {
         "Cash / Savings": 10,
         "Bonds": 40,
         "Shares": 50
     },
+
     "Growth": {
         "Cash / Savings": 5,
         "Bonds": 25,
@@ -101,37 +139,49 @@ portfolios = {
     }
 }
 
-# Determine educational risk profile
-def calculate_profile(time_period, risk_tolerance):
+# --------------------------------
+# RISK PROFILE FUNCTION
+# --------------------------------
 
-    score = {
+def calculate_profile(period, risk):
+
+    period_score = {
         "Under 3 Years": 0,
         "3-5 Years": 1,
         "6-10 Years": 2,
         "More than 10 Years": 3
-    }[time_period]
+    }
 
-    score += {
+    risk_score = {
         "Low": 0,
         "Medium": 1,
         "High": 2
-    }[risk_tolerance]
+    }
+
+    score = period_score[period] + risk_score[risk]
 
     if score <= 1:
         return "Conservative"
+
     elif score <= 3:
         return "Balanced"
+
     else:
         return "Growth"
 
 
-# Generate profile
+# --------------------------------
+# GENERATE PORTFOLIO BUTTON
+# --------------------------------
+
 if st.sidebar.button("Generate Portfolio"):
 
     if investment_amount <= 0:
+
         st.error("Please enter an amount greater than zero.")
 
     else:
+
         profile = calculate_profile(
             time_period,
             risk_tolerance
@@ -139,34 +189,59 @@ if st.sidebar.button("Generate Portfolio"):
 
         allocation = portfolios[profile]
 
-        st.success(f"Welcome {name or 'Investor'}!")
+        # --------------------------------
+        # INVESTMENT SUMMARY
+        # --------------------------------
+
+        st.success(
+            "Welcome " + (name if name else "Investor") + "!"
+        )
 
         st.header("Your Educational Investment Profile")
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric("Risk Profile", profile)
-        col2.metric("Example Amount", f"{investment_amount:,.0f}")
-        col3.metric("Time Horizon", time_period)
+        col1.metric(
+            "Risk Profile",
+            profile
+        )
 
-        st.subheader("Portfolio Allocation")
+        col2.metric(
+            "Example Amount",
+            "{:,.0f}".format(investment_amount)
+        )
+
+        col3.metric(
+            "Time Horizon",
+            time_period
+        )
+
+        st.write("Investment Goal:", investment_goal)
+
+        # --------------------------------
+        # PORTFOLIO DATAFRAME
+        # --------------------------------
 
         df = pd.DataFrame({
             "Asset Class": list(allocation.keys()),
             "Allocation (%)": list(allocation.values())
         })
 
-        # Calculate illustrative amounts
         df["Example Amount"] = (
-            df["Allocation (%)"] / 100 * investment_amount
-        )
+            df["Allocation (%)"] / 100
+        ) * investment_amount
 
-        # Portfolio pie chart
+        # --------------------------------
+        # PORTFOLIO CHART
+        # --------------------------------
+
+        st.subheader("Portfolio Allocation")
+
         fig = px.pie(
             df,
             names="Asset Class",
             values="Allocation (%)",
-            hole=0.45,
+            hole=0.4,
             title="Illustrative Portfolio Distribution",
             color_discrete_sequence=[
                 "#8BE0FF",
@@ -178,51 +253,79 @@ if st.sidebar.button("Generate Portfolio"):
         fig.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font_color="white",
-            title_font_color="white"
+            font_color="white"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
 
-        # Display portfolio details
+        # --------------------------------
+        # INVESTMENT BREAKDOWN
+        # --------------------------------
+
         st.subheader("Investment Breakdown")
 
+        display_df = df.copy()
+
+        display_df["Allocation (%)"] = (
+            display_df["Allocation (%)"].astype(str) + "%"
+        )
+
+        display_df["Example Amount"] = (
+            display_df["Example Amount"].map(
+                lambda x: "{:,.2f}".format(x)
+            )
+        )
+
         st.dataframe(
-            df.style.format({
-                "Allocation (%)": "{:.1f}%",
-                "Example Amount": "{:,.2f}"
-            }),
+            display_df,
             use_container_width=True,
             hide_index=True
         )
+
+        # --------------------------------
+        # PROFILE EXPLANATION
+        # --------------------------------
 
         st.subheader("Profile Explanation")
 
         explanations = {
             "Conservative":
-                "This example gives more weight to bonds and cash. "
-                "It focuses on lower volatility, although risk remains.",
+                "This example gives more importance to bonds "
+                "and cash. It demonstrates a lower-volatility "
+                "approach, although risks still exist.",
 
             "Balanced":
-                "This example combines bonds, cash and shares "
-                "to demonstrate a balanced approach.",
+                "This example combines cash, bonds and shares "
+                "to demonstrate a balanced portfolio.",
 
             "Growth":
-                "This example gives more weight to shares. "
-                "It has greater potential volatility and possible losses."
+                "This example gives more importance to shares. "
+                "It demonstrates a higher-volatility portfolio."
         }
 
         st.info(explanations[profile])
 
+        # --------------------------------
+        # DISCLAIMER
+        # --------------------------------
+
         st.warning(
-            "Important: These percentages are educational examples, "
-            "not recommendations. Investments can lose value. "
-            "Actual financial decisions require consideration of "
-            "individual circumstances and qualified advice."
+            "Investment values can increase or decrease. "
+            "These allocations are educational examples, "
+            "not personal investment recommendations. "
+            "Consider your circumstances and seek qualified "
+            "financial advice before making real decisions."
         )
 
-# Footer
+# --------------------------------
+# FOOTER
+# --------------------------------
+
 st.markdown("---")
+
 st.markdown(
-    "💠 BlueFin Robo Advisor | Educational Project | Built with Streamlit"
+    "💠 BlueFin Robo Advisor | Educational Project | Streamlit"
 )
