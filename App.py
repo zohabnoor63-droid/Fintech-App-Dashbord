@@ -226,4 +226,3 @@ st.markdown("---")
 st.markdown(
     "💠 BlueFin Robo Advisor | Educational Project | Built with Streamlit"
 )
-
